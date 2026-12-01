@@ -12,6 +12,7 @@ venv/
 *.dump
 *.bin
 *.jsonl
+egress_audit.json
 proc_sniffer_caps/
 exports/
 captures/

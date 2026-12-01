@@ -85,6 +85,10 @@ MCP 方式同理：**要执行抓包，MCP 客户端或服务进程必须具备�
 
 查看 `requests.json` 的 `l3_filter` 可以区分输入记录数、未匹配记录数、因策略排除的记录数和最终保留数。相同端点被多个进程先后使用且所有权事件有缺失时，`exact` 仍可能误收。仓库提供[可复现的双栈对照实验](research/RESULTS.md)。
 
+每条方向性连接的 `evidence_counts` 给出该连接上各级归因的包数。做 Agent 外联审计时，运行方可在采集前通过 `PROC_SNIFFER_AUDIT_SCOPE` 指定一份包含调用 ID、起止时间和允许目的端点的 JSON。导出时会额外写入 `egress_audit.json`，其中按远端端点统计时间窗内的候选包，包括被严格策略排除的弱匹配。
+
+只需查看结果的模型客户端可以连接 `python audit_server.py <egress_audit.json 的绝对路径>`。该服务仅提供 `audit_last(invocation_id)`，无需管理员权限。调用 ID 和时间窗用于关联观测；同一 PID 并发处理多项任务时，单凭它们无法证明某次调用造成了外联。[配置示例和模型评测结果](research/EGRESS.md)
+
 可以运行 `python proc_sniffer.py --help` 查看帮助，不会启动采集。CLI 的秒数必须大于 0；MCP/API 的 `duration=0` 表示手动停止。非法参数会在解析进程或启动采集前报错。
 
 ### 5.2 常用示例

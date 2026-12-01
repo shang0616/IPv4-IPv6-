@@ -2,7 +2,13 @@
 
 **Which packets belong to a particular Windows process when some of its socket events are missing?** `proc-sniffer` joins IPv4 and IPv6 packets from Windows Packet Monitor (`pktmon`) with process IDs from Kernel-Network event tracing (ETW). It exports candidate packets, counts the evidence supporting them, and includes a reproducible study of when that attribution fails.
 
-[Research report](research/RESULTS.md) · [Per-seed results](research/reference.json) · [中文使用指南](USAGE.md)
+[Agent egress audit and model evaluation](research/EGRESS.md) · [Packet attribution study](research/RESULTS.md) · [中文使用指南](USAGE.md)
+
+## Can a model audit an agent's outbound traffic?
+
+Two processes contact the same server on different ports. One port is allowed for the task. Swapping the processes changes which process crosses the boundary, yet the aggregate evidence can stay identical. The export now records evidence on each directional connection, and a read-only MCP server can share just the destinations and evidence inside a declared invocation window.
+
+In a paired pilot on 36 synthetic cases, a local Qwen2.5-0.5B model followed the evidence rubric on 7 cases with aggregate counts and 14 with counts attached to destinations. Its false accusations **increased from 7 to 10** among the 16 cases with no actual violation. The report includes the deterministic baseline, sender ledger scoring, raw predictions and reproduction commands. [Pilot results and operator setup](research/EGRESS.md)
 
 ## Reproduce the study
 
@@ -60,7 +66,8 @@ The default export directory is `~/proc_sniffer_caps/exports/<app_name>/`. Set `
 | Output | How to read it |
 | --- | --- |
 | `filtered.pcap` | Packet records retained by the selected L3/L4 policy. |
-| `requests.json` and `index.md` | Directional connection counts and attribution evidence. The JSON field `l3_filter` accounts for input, retained, unmatched and policy-excluded records. |
+| `requests.json` and `index.md` | Each directional connection has counts by evidence category. The JSON field `l3_filter` accounts for input, retained, unmatched and policy-excluded records. |
+| `egress_audit.json` | Optional invocation-scoped metadata snapshot. Counts outbound candidates before strict export exclusions. |
 | `streams/index.json` | TCP gaps, conflicts and truncation, plus UDP datagram file mappings. Missing TCP bytes are zero-filled in the binary export and listed in `gaps`. |
 | `http_traffic.jsonl` | Optional L7 HTTP request/response records. The target must use the local proxy. HTTPS inspection also requires the target to trust its CA. |
 
@@ -68,7 +75,7 @@ Live L3/L4 capture uses network adapters as observation points. Loopback traffic
 
 ## MCP and validation
 
-Run `python server.py` to serve the same capture and export operations over MCP stdio. The tools are `list_monitorable_apps`, `start_capture`, `stop_capture` and `export_last`. For an L3/L4 session, `stop_capture` identifies the raw capture. Use the `pcap` path from `export_last` for the filtered result.
+Operators can use `python server.py` for capture and export over MCP stdio. For an L3/L4 session, `stop_capture` identifies the raw capture. Use the `pcap` path from `export_last` for the filtered result. To give an auditor access to one completed snapshot, run `python audit_server.py <path-to-egress_audit.json>` as an ordinary user. Its only tool is `audit_last(invocation_id)`.
 
 With the full project dependencies installed, run the regression suite from the repository root:
 

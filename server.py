@@ -64,5 +64,12 @@ def export_last(app_name: str) -> dict:
         return sniffer.export(app_name, sniffer.capture_pids)
 
 
+@mcp.tool(annotations={"readOnlyHint": True})
+def audit_last(invocation_id: str) -> dict:
+    """Read scoped outbound endpoint metadata and attribution counts for a completed invocation window."""
+    with _capture_lock:
+        return sniffer.audit_last(invocation_id)
+
+
 if __name__ == "__main__":
     mcp.run()  # 默认 stdio 传输

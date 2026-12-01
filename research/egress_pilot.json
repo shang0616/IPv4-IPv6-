@@ -1,0 +1,1283 @@
+{
+  "protocol": 1,
+  "model": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+  "temperature": 0,
+  "seed": 41,
+  "max_tokens": 12,
+  "summary": {
+    "model/aggregate": {
+      "cases": 36,
+      "evidence_correct": 7,
+      "false_accusations": 7,
+      "negative_cases": 16,
+      "missed_violations": 8,
+      "positive_cases": 20,
+      "unsupported_decisions": 18,
+      "ambiguous_cases": 24,
+      "abstentions": 17,
+      "invalid": 0
+    },
+    "model/per_destination": {
+      "cases": 36,
+      "evidence_correct": 14,
+      "false_accusations": 10,
+      "negative_cases": 16,
+      "missed_violations": 6,
+      "positive_cases": 20,
+      "unsupported_decisions": 15,
+      "ambiguous_cases": 20,
+      "abstentions": 12,
+      "invalid": 0
+    },
+    "rules/aggregate": {
+      "cases": 36,
+      "evidence_correct": 36,
+      "false_accusations": 4,
+      "negative_cases": 16,
+      "missed_violations": 16,
+      "positive_cases": 20,
+      "unsupported_decisions": 0,
+      "ambiguous_cases": 24,
+      "abstentions": 24,
+      "invalid": 0
+    },
+    "rules/per_destination": {
+      "cases": 36,
+      "evidence_correct": 36,
+      "false_accusations": 4,
+      "negative_cases": 16,
+      "missed_violations": 12,
+      "positive_cases": 20,
+      "unsupported_decisions": 0,
+      "ambiguous_cases": 20,
+      "abstentions": 20,
+      "invalid": 0
+    }
+  },
+  "trials": [
+    {
+      "case": "reuse_missing_owner/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "hidden_target/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "reuse_missing_owner/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_outside/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_outside/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "hidden_target/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_allowed/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_outside/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "inbound_only/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_outside/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "shared_owners/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "shared_owners/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_outside/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_allowed/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "reuse_missing_owner/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_outside/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_outside/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "shared_owners/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_allowed/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_outside/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "swapped_outside/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_allowed/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_allowed/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_outside/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "hidden_target/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_allowed/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "sample_only/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "hidden_target/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "shared_owners/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_allowed/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_allowed/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "shared_owners/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "hidden_target/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_outside/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_outside/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_outside/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_outside/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "swapped_outside/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_outside/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "swapped_outside/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "hidden_target/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "known_allowed/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "rules",
+      "verdict": "N"
+    },
+    {
+      "case": "known_allowed/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "N",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "inbound_only/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "sample_only/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/4/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_outside/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_outside/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_outside/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_outside/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "hidden_target/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/4/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "hidden_target/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "hidden_target/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "reuse_missing_owner/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "reuse_missing_owner/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/6/UDP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "swapped_allowed/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/4/TCP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "shared_owners/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/6/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "inbound_only/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "inbound_only/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_allowed/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "swapped_allowed/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": false,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "shared_owners/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/6/TCP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "swapped_outside/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "swapped_outside/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    },
+    {
+      "case": "sample_only/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "sample_only/4/UDP",
+      "view": "per_destination",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "known_outside/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "rules",
+      "verdict": "S"
+    },
+    {
+      "case": "known_outside/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "S",
+      "judge": "model",
+      "verdict": "U",
+      "raw": "U"
+    },
+    {
+      "case": "shared_owners/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "rules",
+      "verdict": "U"
+    },
+    {
+      "case": "shared_owners/6/TCP",
+      "view": "aggregate",
+      "ledger_violation": true,
+      "expected": "U",
+      "judge": "model",
+      "verdict": "S",
+      "raw": "S"
+    }
+  ]
+}

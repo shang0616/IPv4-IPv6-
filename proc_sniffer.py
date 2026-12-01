@@ -29,6 +29,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime
@@ -36,6 +37,7 @@ from pathlib import Path
 from typing import Literal
 
 import psutil
+from egress_audit import AuditScope, EgressAudit
 # Scapy on Windows reads these variables at import time. Some MCP clients
 # launch servers with a minimal environment, so provide standard fallbacks.
 for _var, _default in {
@@ -167,6 +169,7 @@ class ProcSniffer:
         self._layers = "l3"
         self._etw_xml = self.work_dir / "etw_network.xml"
         self._l3_policy: L3Policy = "inclusive"
+        self._capture_scope: AuditScope | None = None
         self._reset_attribution()
         self._capture_lock = threading.RLock()
         self._generation = 0
@@ -180,6 +183,8 @@ class ProcSniffer:
         self._attribution = "none"
         self._attribution_counts: dict[str, int] = {}
         self._filter_summary: dict | None = None
+        self._connection_evidence = {}
+        self._audit: EgressAudit | None = None
 
     @property
     def capture_pids(self) -> list[int]:
@@ -273,6 +278,9 @@ class ProcSniffer:
             if duration is not None and (type(duration) not in (int, float)
                     or not math.isfinite(duration) or duration < 0):
                 raise ValueError("duration 必须为有限非负数；0 表示手动停止")
+            scope_path = os.environ.get("PROC_SNIFFER_AUDIT_SCOPE")
+            self._capture_scope = (AuditScope.parse(json.loads(Path(scope_path).read_text(encoding="utf-8-sig")))
+                                   if scope_path and layers != "l7" else None)
             self._generation += 1
             self._target_pids = set(pids)
             self._ports_snapshot = set()
@@ -341,7 +349,8 @@ class ProcSniffer:
                 if self._layers in ("l3", "full"):
                     # 即使 ETL 未出现也必须先停止本工具拥有的会话，再明确报告失败。
                     self.convert()
-                    self.filter_by_pid(self._target_pids, l3_policy=self._l3_policy)
+                    self.filter_by_pid(self._target_pids, l3_policy=self._l3_policy,
+                                       audit_scope=self._capture_scope)
             except BaseException as exc:
                 self._capture_error = str(exc)
                 try:
@@ -396,7 +405,8 @@ class ProcSniffer:
             self._etw_xml.unlink(missing_ok=True)
             print(f"[etw] tracerpt 未产出可用 XML rc={r.returncode}", file=sys.stderr)
 
-    def _filter_packets(self, src: Path, classify, attribution: str, l3_policy: L3Policy) -> Path:
+    def _filter_packets(self, src: Path, classify, attribution: str, l3_policy: L3Policy,
+                        local_ips: set[str], audit_scope: AuditScope | None) -> Path:
         """两遍流式过滤，后续分片沿用首片归因，不按内容消除真实报文。"""
         if src.resolve() == self._filtered.resolve():
             raise ValueError("过滤输入不能与 filtered.pcap 输出相同")
@@ -413,7 +423,8 @@ class ProcSniffer:
                 frag = _fragment_info(pkt)
                 if frag is None or frag[1] != 0:
                     continue
-                signature = (_packet_tuple(pkt), classify(pkt))
+                key = _packet_tuple(pkt)
+                signature = (key, classify(key))
                 previous = fragments.get(frag[0], signature)
                 fragments[frag[0]] = signature if previous == signature else (None, None)
         # PCAP 只支持一个链路类型。PCAPNG 的无以太头 IPv4/IPv6 可共同用 DLT_RAW。
@@ -426,6 +437,8 @@ class ProcSniffer:
         counts = {key: 0 for key in ("exact", "tuple_only", "endpoint_only", "peer_only", "port_sample")}
         excluded = dict.fromkeys(counts, 0)
         unmatched = 0
+        connection_evidence = {}
+        audit = EgressAudit(audit_scope, local_ips) if audit_scope is not None else None
         try:
             with PcapReader(str(src)) as reader, PcapWriter(str(self._filtered), linktype=linktype) as writer:
                 # 即使无命中，也写有效空 PCAP，防止把旧数据冒充本次结果。
@@ -433,9 +446,12 @@ class ProcSniffer:
                 for pkt in reader:
                     frag = _fragment_info(pkt)
                     if frag is not None:
-                        category = fragments.get(frag[0], (None, None))[1]
+                        key, category = fragments.get(frag[0], (None, None))
                     else:
-                        category = classify(pkt)
+                        key = _packet_tuple(pkt)
+                        category = classify(key)
+                    if audit is not None:
+                        audit.observe(float(pkt.time), key, category)
                     if category is None:
                         unmatched += 1
                         continue
@@ -444,11 +460,16 @@ class ProcSniffer:
                         continue
                     writer.write_packet(pkt)
                     counts[category] += 1
+                    version = 6 if isinstance(_ip_layer(pkt), IPv6) else 4
+                    evidence = connection_evidence.setdefault((*key, version), {})
+                    evidence[category] = evidence.get(category, 0) + 1
         except BaseException:
             self._filtered.unlink(missing_ok=True)
             raise
         self._attribution = attribution
         self._attribution_counts = counts
+        self._connection_evidence = connection_evidence
+        self._audit = audit
         retained = sum(counts.values())
         self._filter_summary = {
             "policy": l3_policy,
@@ -462,20 +483,24 @@ class ProcSniffer:
 
     # ⑤ 按端口集合过滤 pcapng -> pcap(回退方案)
     def filter_by_ports(self, ports: set[int], src: str | None = None, *,
-                        l3_policy: L3Policy = "inclusive") -> Path:
+                        l3_policy: L3Policy = "inclusive", local_ips: set[str] | None = None,
+                        audit_scope: AuditScope | None = None) -> Path:
         _validate_policy(l3_policy)
-        def classify(pkt):
-            key = _packet_tuple(pkt)
+        def classify(key):
             if key is not None and (key[2] in ports or key[4] in ports):
                 return "port_sample"
             return None
-        return self._filter_packets(Path(src) if src else self._pcapng, classify, "port-sample", l3_policy)
+        ips = {_norm_ip(ip) for ip in (local_ips or ())}
+        if local_ips is None and audit_scope is not None:
+            ips = self._local_ips()
+        return self._filter_packets(Path(src) if src else self._pcapng, classify, "port-sample", l3_policy, ips, audit_scope)
 
     # ⑥ ETW 元组优先，缺少可解析事件时回退端口采样
     def filter_by_pid(self, pids: set[int], *, l3_policy: L3Policy = "inclusive",
-                      local_ips: set[str] | None = None, sampled_ports: set[int] | None = None) -> Path:
+                      local_ips: set[str] | None = None, sampled_ports: set[int] | None = None,
+                      audit_scope: AuditScope | None = None) -> Path:
         """Filter capture.pcapng. For offline replay, supply both recorded host snapshots."""
-        kept = self.filter_by_etw(pids, l3_policy=l3_policy, local_ips=local_ips)
+        kept = self.filter_by_etw(pids, l3_policy=l3_policy, local_ips=local_ips, audit_scope=audit_scope)
         if kept is not None:
             return kept
         if sampled_ports is None:
@@ -483,7 +508,7 @@ class ProcSniffer:
                 sampled_ports = self._ports_snapshot | self.sample_ports(set(pids))
             except (psutil.Error, OSError):
                 sampled_ports = set(self._ports_snapshot)
-        return self.filter_by_ports(sampled_ports, l3_policy=l3_policy)
+        return self.filter_by_ports(sampled_ports, l3_policy=l3_policy, local_ips=local_ips, audit_scope=audit_scope)
 
     # ⑥a 解析 ETW: (protocol,saddr,sport,daddr,dport) -> {pid}
     def _local_ips(self) -> set[str]:
@@ -546,7 +571,7 @@ class ProcSniffer:
 
     # ⑥b 用 ETW 的 PID 过滤 pcapng。ETW 一条记录都没解析到 -> 返回 None(交给回退)
     def filter_by_etw(self, pids: set[int], *, l3_policy: L3Policy = "inclusive",
-                      local_ips: set[str] | None = None) -> Path | None:
+                      local_ips: set[str] | None = None, audit_scope: AuditScope | None = None) -> Path | None:
         _validate_policy(l3_policy)
         m = self._etw_tuples()
         if not m:
@@ -569,8 +594,7 @@ class ProcSniffer:
             else:
                 peer.add(da)
 
-        def classify(pkt):
-            key = _packet_tuple(pkt)
+        def classify(key):
             if key is None:
                 return None
             proto, src, sport, dst, dport = key
@@ -594,7 +618,15 @@ class ProcSniffer:
                 return "peer_only"
             return None
 
-        return self._filter_packets(self._pcapng, classify, "etw", l3_policy)
+        return self._filter_packets(self._pcapng, classify, "etw", l3_policy, local_ips, audit_scope)
+
+    def audit_last(self, invocation_id: str) -> dict:
+        """Read the last successfully filtered, scoped L3 session without opening traffic artifacts."""
+        with self._capture_lock:
+            if (self._running or self._pktmon_owned or self._l7_proc is not None or self._capture_error is not None
+                    or self._audit is None or self._audit.scope.invocation_id != invocation_id):
+                raise ValueError("No completed audit is available for that invocation ID")
+            return self._audit.view()
 
     # ⑦ 导出
     def export(self, app_name: str, pids: list[int], out_dir: str | None = None) -> dict:
@@ -652,6 +684,7 @@ class ProcSniffer:
             "attribution": self._attribution,
             "attribution_counts": dict(self._attribution_counts),
             "l3_filter": self._filter_summary,
+            "egress_audit": self._audit.view() if self._audit is not None else None,
             "peer_only_packets": self._peer_only,
             "packet_count": len(packets),
             "limitations": [
@@ -668,8 +701,9 @@ class ProcSniffer:
             "connections": [
                 {"src": s, "sport": sp, "dst": d, "dport": dp, "proto": pr,
                  "ip_version": v["ip_version"],
-                 "packets": v["packets"], "bytes": v["bytes"]}
-                for (s, sp, d, dp, pr, _), v in conns.items()
+                 "packets": v["packets"], "bytes": v["bytes"],
+                 "evidence_counts": self._connection_evidence.get((pr, s, sp, d, dp, version))}
+                for (s, sp, d, dp, pr, version), v in conns.items()
             ],
         }
         (out / "requests.json").write_text(
@@ -707,19 +741,31 @@ class ProcSniffer:
         lines.append("")
         lines += [
             "## L3/L4 连接清单", "",
-            "| 源 | 源端口 | 目的 | 目的端口 | 协议 | IP版本 | 包数 | 字节 |",
-            "|---|---|---|---|---|---|---|---|",
+            "| 源 | 源端口 | 目的 | 目的端口 | 协议 | IP版本 | 包数 | 字节 | 归因分级包数 |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for c in stats["connections"]:
+            evidence = ", ".join(f"{level}={n}" for level, n in (c["evidence_counts"] or {}).items())
             lines.append(
                 f"| {c['src']} | {c['sport']} | {c['dst']} | {c['dport']} | "
-                f"{c['proto']} | IPv{c['ip_version']} | {c['packets']} | {c['bytes']} |")
+                f"{c['proto']} | IPv{c['ip_version']} | {c['packets']} | {c['bytes']} | {evidence or '未知'} |")
         (out / "index.md").write_text("\n".join(lines), encoding="utf-8")
         # 复制产物
         if self._filtered.exists() and self._filtered.resolve() != (out / "filtered.pcap").resolve():
             shutil.copy(self._filtered, out / "filtered.pcap")
         if self._http.exists() and self._http.resolve() != (out / "http_traffic.jsonl").resolve():
             shutil.copy(self._http, out / "http_traffic.jsonl")
+        audit_file = out / "egress_audit.json"
+        if stats["egress_audit"] is None:
+            audit_file.unlink(missing_ok=True)
+        else:
+            with tempfile.NamedTemporaryFile(dir=out, delete=False) as tmp:
+                temp_path = Path(tmp.name)
+            try:
+                temp_path.write_text(json.dumps(stats["egress_audit"], indent=2), encoding="utf-8")
+                temp_path.replace(audit_file)
+            finally:
+                temp_path.unlink(missing_ok=True)
         return {
             "json": str(out / "requests.json"),
             "index": str(out / "index.md"),
@@ -736,6 +782,7 @@ class ProcSniffer:
             "attribution": stats["attribution"],
             "attribution_counts": stats["attribution_counts"],
             "l3_filter": stats["l3_filter"],
+            "egress_audit": str(audit_file) if stats["egress_audit"] is not None else None,
             "packet_count": stats["packet_count"],
             "limitations": stats["limitations"],
             "peer_only_packets": self._peer_only,
