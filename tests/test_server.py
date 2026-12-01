@@ -44,7 +44,11 @@ class ServerTests(unittest.TestCase):
         result = raw_tool(self.server, "start_capture")("app.exe", duration=0, layers="l7")
         self.assertIn("手动停止", result)
         self.assertNotIn("0s 后自动停止", result)
-        self.sniffer.start_capture.assert_called_once_with([456], duration=0, layers="l7")
+        self.sniffer.start_capture.assert_called_once_with([456], duration=0, layers="l7", l3_policy="inclusive")
+
+    def test_exact_only_reaches_capture(self):
+        raw_tool(self.server, "start_capture")("app.exe", layers="l3", l3_policy="exact-only")
+        self.sniffer.start_capture.assert_called_once_with([456], duration=30, layers="l3", l3_policy="exact-only")
 
     def test_start_reports_configured_proxy_port(self):
         with patch.object(self.server, "L7_PROXY_PORT", 9090):
@@ -65,6 +69,12 @@ class ServerTests(unittest.TestCase):
         self.assertIn("http_traffic.jsonl", raw_tool(self.server, "stop_capture")())
         self.sniffer.stop_capture.return_value = None
         self.assertIn("未生成输出", raw_tool(self.server, "stop_capture")())
+
+    def test_stop_distinguishes_raw_capture_from_filtered_export(self):
+        self.sniffer.stop_capture.return_value = "capture/capture.pcapng"
+        message = raw_tool(self.server, "stop_capture")()
+        self.assertIn("原始 PCAPNG", message)
+        self.assertIn("export_last", message)
 
     def test_export_failure_is_preserved(self):
         self.sniffer.export.side_effect = PermissionError("read-only export directory")

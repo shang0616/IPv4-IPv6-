@@ -33,6 +33,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 import psutil
 # Scapy on Windows reads these variables at import time. Some MCP clients
@@ -58,6 +59,12 @@ WORK_DIR = Path(os.environ.get("PROC_SNIFFER_WORKDIR", str(Path.home() / "proc_s
 L7_PROXY_PORT = int(os.environ.get("PROC_SNIFFER_L7_PORT", "8080"))
 # 带 PID 的 ETW provider: 每条 TCP/UDP 收发事件都有 PID + 4 元组
 ETW_PROVIDER = "Microsoft-Windows-Kernel-Network"
+L3Policy = Literal["inclusive", "exact-only"]
+
+
+def _validate_policy(policy):
+    if policy not in ("inclusive", "exact-only"):
+        raise ValueError("l3_policy 必须为 inclusive 或 exact-only")
 
 
 def _norm_ip(value: str | None) -> str | None:
@@ -158,16 +165,21 @@ class ProcSniffer:
         self._timer = None
         self._l7_proc = None
         self._layers = "l3"
-        self._etw_xml: Path | None = None
-        self._peer_only = 0
-        self._attribution = "none"
-        self._attribution_counts: dict[str, int] = {}
+        self._etw_xml = self.work_dir / "etw_network.xml"
+        self._l3_policy: L3Policy = "inclusive"
+        self._reset_attribution()
         self._capture_lock = threading.RLock()
         self._generation = 0
         self._pktmon_owned = False
         self._capture_error: str | None = None
         self._port_sampler_thread = None
         self._sampler_stop = threading.Event()
+
+    def _reset_attribution(self):
+        self._peer_only = 0
+        self._attribution = "none"
+        self._attribution_counts: dict[str, int] = {}
+        self._filter_summary: dict | None = None
 
     @property
     def capture_pids(self) -> list[int]:
@@ -241,7 +253,7 @@ class ProcSniffer:
 
     # ③ 启动抓取
     def start_capture(self, pids: list[int], duration: int | None = None,
-                      layers: str = "full"):
+                      layers: str = "full", *, l3_policy: L3Policy = "inclusive"):
         """
         layers:
           "l3"  仅 L3/L4 报文(pktmon)
@@ -255,6 +267,9 @@ class ProcSniffer:
                 raise ValueError("pids 必须是非空的正整数列表")
             if layers not in ("l3", "l7", "full"):
                 raise ValueError("layers 必须为 l3、l7 或 full")
+            _validate_policy(l3_policy)
+            if layers == "l7" and l3_policy != "inclusive":
+                raise ValueError("exact-only 仅适用于包含 L3/L4 的采集")
             if duration is not None and (type(duration) not in (int, float)
                     or not math.isfinite(duration) or duration < 0):
                 raise ValueError("duration 必须为有限非负数；0 表示手动停止")
@@ -263,11 +278,9 @@ class ProcSniffer:
             self._ports_snapshot = set()
             self._layers = layers
             self._capture_error = None
-            self._attribution = "none"
-            self._attribution_counts = {}
-            self._peer_only = 0
+            self._l3_policy = l3_policy
+            self._reset_attribution()
             self._sampler_stop = threading.Event()
-            self._etw_xml = self.work_dir / "etw_network.xml"
             try:
                 # 写 pids 文件供 L7 addon 读取；每次采集清除上一代产物。
                 self._pids_file.write_text(" ".join(map(str, pids)), encoding="utf-8")
@@ -328,7 +341,7 @@ class ProcSniffer:
                 if self._layers in ("l3", "full"):
                     # 即使 ETL 未出现也必须先停止本工具拥有的会话，再明确报告失败。
                     self.convert()
-                    self.filter_by_pid(self._target_pids)
+                    self.filter_by_pid(self._target_pids, l3_policy=self._l3_policy)
             except BaseException as exc:
                 self._capture_error = str(exc)
                 try:
@@ -350,9 +363,7 @@ class ProcSniffer:
     def convert(self) -> Path:
         self._pcapng.unlink(missing_ok=True)
         self._filtered.unlink(missing_ok=True)
-        self._attribution = "none"
-        self._attribution_counts = {}
-        self._peer_only = 0
+        self._reset_attribution()
         if not self._etl.exists():
             raise RuntimeError("未找到 ETL, 请确认以管理员身份运行且 pktmon 可用")
         # ETL 同时含 PktMon 报文和 Kernel-Network 事件。
@@ -371,8 +382,6 @@ class ProcSniffer:
 
     def _export_etw(self):
         """用 tracerpt 把 ETL 里的 ETW 事件导成 XML(报文由 pktmon etl2pcap 单独转)。"""
-        if self._etw_xml is None:
-            self._etw_xml = self.work_dir / "etw_network.xml"
         self._etw_xml.unlink(missing_ok=True)
         try:
             r = subprocess.run(["tracerpt", str(self._etl), "-of", "XML",
@@ -387,14 +396,12 @@ class ProcSniffer:
             self._etw_xml.unlink(missing_ok=True)
             print(f"[etw] tracerpt 未产出可用 XML rc={r.returncode}", file=sys.stderr)
 
-    def _filter_packets(self, src: Path, classify, attribution: str) -> Path:
+    def _filter_packets(self, src: Path, classify, attribution: str, l3_policy: L3Policy) -> Path:
         """两遍流式过滤，后续分片沿用首片归因，不按内容消除真实报文。"""
         if src.resolve() == self._filtered.resolve():
             raise ValueError("过滤输入不能与 filtered.pcap 输出相同")
         self._filtered.unlink(missing_ok=True)
-        self._attribution = "none"
-        self._attribution_counts = {}
-        self._peer_only = 0
+        self._reset_attribution()
         if not src.exists():
             raise FileNotFoundError(f"未找到抓包文件: {src}")
         # 同一分片 ID 若出现不同端口/归因，不能把无端口的尾片分给其中一条流。
@@ -417,6 +424,8 @@ class ProcSniffer:
         else:
             linktype = next(iter(linktypes), 1)
         counts = {key: 0 for key in ("exact", "tuple_only", "endpoint_only", "peer_only", "port_sample")}
+        excluded = dict.fromkeys(counts, 0)
+        unmatched = 0
         try:
             with PcapReader(str(src)) as reader, PcapWriter(str(self._filtered), linktype=linktype) as writer:
                 # 即使无命中，也写有效空 PCAP，防止把旧数据冒充本次结果。
@@ -428,6 +437,10 @@ class ProcSniffer:
                     else:
                         category = classify(pkt)
                     if category is None:
+                        unmatched += 1
+                        continue
+                    if l3_policy == "exact-only" and category != "exact":
+                        excluded[category] += 1
                         continue
                     writer.write_packet(pkt)
                     counts[category] += 1
@@ -436,28 +449,41 @@ class ProcSniffer:
             raise
         self._attribution = attribution
         self._attribution_counts = counts
+        retained = sum(counts.values())
+        self._filter_summary = {
+            "policy": l3_policy,
+            "input_packets": retained + unmatched + sum(excluded.values()),
+            "retained_packets": retained,
+            "unmatched_packets": unmatched,
+            "excluded_by_policy": excluded,
+        }
         self._peer_only = counts["peer_only"]
         return self._filtered
 
     # ⑤ 按端口集合过滤 pcapng -> pcap(回退方案)
-    def filter_by_ports(self, ports: set[int], src: str | None = None) -> Path:
+    def filter_by_ports(self, ports: set[int], src: str | None = None, *,
+                        l3_policy: L3Policy = "inclusive") -> Path:
+        _validate_policy(l3_policy)
         def classify(pkt):
             key = _packet_tuple(pkt)
             if key is not None and (key[2] in ports or key[4] in ports):
                 return "port_sample"
             return None
-        return self._filter_packets(Path(src) if src else self._pcapng, classify, "port-sample")
+        return self._filter_packets(Path(src) if src else self._pcapng, classify, "port-sample", l3_policy)
 
     # ⑥ ETW 元组优先，缺少可解析事件时回退端口采样
-    def filter_by_pid(self, pids: set[int]) -> Path:
-        kept = self.filter_by_etw(pids)
+    def filter_by_pid(self, pids: set[int], *, l3_policy: L3Policy = "inclusive",
+                      local_ips: set[str] | None = None, sampled_ports: set[int] | None = None) -> Path:
+        """Filter capture.pcapng. For offline replay, supply both recorded host snapshots."""
+        kept = self.filter_by_etw(pids, l3_policy=l3_policy, local_ips=local_ips)
         if kept is not None:
             return kept
-        try:
-            ports = self._ports_snapshot | self.sample_ports(set(pids))
-        except (psutil.Error, OSError):
-            ports = set(self._ports_snapshot)
-        return self.filter_by_ports(ports)
+        if sampled_ports is None:
+            try:
+                sampled_ports = self._ports_snapshot | self.sample_ports(set(pids))
+            except (psutil.Error, OSError):
+                sampled_ports = set(self._ports_snapshot)
+        return self.filter_by_ports(sampled_ports, l3_policy=l3_policy)
 
     # ⑥a 解析 ETW: (protocol,saddr,sport,daddr,dport) -> {pid}
     def _local_ips(self) -> set[str]:
@@ -474,7 +500,7 @@ class ProcSniffer:
         return ips
 
     def _etw_tuples(self) -> dict[tuple, set[int]]:
-        if self._etw_xml is None or not self._etw_xml.exists():
+        if not self._etw_xml.exists():
             return {}
         import xml.etree.ElementTree as ET
         ns = "{http://schemas.microsoft.com/win/2004/08/events/event}"
@@ -519,18 +545,18 @@ class ProcSniffer:
         return m
 
     # ⑥b 用 ETW 的 PID 过滤 pcapng。ETW 一条记录都没解析到 -> 返回 None(交给回退)
-    def filter_by_etw(self, pids: set[int]) -> Path | None:
+    def filter_by_etw(self, pids: set[int], *, l3_policy: L3Policy = "inclusive",
+                      local_ips: set[str] | None = None) -> Path | None:
+        _validate_policy(l3_policy)
         m = self._etw_tuples()
         if not m:
             self._filtered.unlink(missing_ok=True)
-            self._attribution = "none"
-            self._attribution_counts = {}
-            self._peer_only = 0
+            self._reset_attribution()
             return None
         pids = set(pids)
         endpoints: set[tuple] = set()
         peer: set[str] = set()
-        local_ips = self._local_ips()
+        local_ips = self._local_ips() if local_ips is None else {_norm_ip(ip) for ip in local_ips}
         for (proto, sa, sp, da, dp), owners in m.items():
             if not (owners & pids):
                 continue
@@ -550,12 +576,14 @@ class ProcSniffer:
             proto, src, sport, dst, dport = key
             reverse = (proto, dst, dport, src, sport)
             owners = m.get(key, set()) | m.get(reverse, set())
+            unknown = (m.get((None, src, sport, dst, dport), set())
+                       | m.get((None, dst, dport, src, sport), set()))
             if owners:
                 if not owners & pids:
                     return None  # 已知属于其他 PID，不能经 peer 回退重新混入。
-                return "exact" if owners <= pids else "tuple_only"
-            unknown = (m.get((None, src, sport, dst, dport), set())
-                       | m.get((None, dst, dport, src, sport), set()))
+                # Another PID on the same endpoints with unknown protocol could
+                # own this tuple too. Preserve the candidate but downgrade it.
+                return "exact" if (owners | unknown) <= pids else "tuple_only"
             if unknown:
                 return "tuple_only" if unknown & pids else None
             if any(endpoint in endpoints for endpoint in (
@@ -566,7 +594,7 @@ class ProcSniffer:
                 return "peer_only"
             return None
 
-        return self._filter_packets(self._pcapng, classify, "etw")
+        return self._filter_packets(self._pcapng, classify, "etw", l3_policy)
 
     # ⑦ 导出
     def export(self, app_name: str, pids: list[int], out_dir: str | None = None) -> dict:
@@ -623,6 +651,7 @@ class ProcSniffer:
             "captured_at": datetime.now().isoformat(timespec="seconds"),
             "attribution": self._attribution,
             "attribution_counts": dict(self._attribution_counts),
+            "l3_filter": self._filter_summary,
             "peer_only_packets": self._peer_only,
             "packet_count": len(packets),
             "limitations": [
@@ -669,6 +698,11 @@ class ProcSniffer:
             "",
         ]
         lines += [f"- 归因分级包数: {stats['attribution_counts']}", ""]
+        if self._filter_summary is not None:
+            summary = self._filter_summary
+            lines.append(f"- L3/L4 策略 {summary['policy']}：输入 {summary['input_packets']}，"
+                         f"保留 {summary['retained_packets']}，策略排除 {sum(summary['excluded_by_policy'].values())}，"
+                         f"未匹配 {summary['unmatched_packets']}。")
         lines += [f"> {note}" for note in stats["limitations"]]
         lines.append("")
         lines += [
@@ -701,6 +735,7 @@ class ProcSniffer:
             "http_records": self._count_http(),
             "attribution": stats["attribution"],
             "attribution_counts": stats["attribution_counts"],
+            "l3_filter": stats["l3_filter"],
             "packet_count": stats["packet_count"],
             "limitations": stats["limitations"],
             "peer_only_packets": self._peer_only,
@@ -723,11 +758,15 @@ if __name__ == "__main__":
     parser.add_argument("app", help="软件名或 exe 名")
     parser.add_argument("duration", nargs="?", type=int, default=30, help="采集秒数，必须大于 0（默认 30）")
     parser.add_argument("layers", nargs="?", choices=("l3", "l7", "full"), default="full")
+    parser.add_argument("--l3-policy", choices=("inclusive", "exact-only"), default="inclusive",
+                        help="L3/L4 保留策略；exact-only 只导出完整 ETW 元组命中的报文")
     args = parser.parse_args()
     if args.duration <= 0:
         parser.error("采集秒数必须大于 0")
     if not args.app.strip():
         parser.error("软件名不得为空")
+    if args.layers == "l7" and args.l3_policy != "inclusive":
+        parser.error("exact-only 仅适用于包含 L3/L4 的采集")
     app, dur, layers = args.app, args.duration, args.layers
     s = ProcSniffer()
     pids = s.resolve_pids(app)
@@ -738,7 +777,7 @@ if __name__ == "__main__":
     if layers in ("l7", "full"):
         print(f"[提示] L7 模式需让 '{app}' 走代理 127.0.0.1:{L7_PROXY_PORT} (系统代理或单独设)")
     print(f"[*] 开始抓取 {dur}s")
-    s.start_capture(pids, duration=None, layers=layers)  # 不用 timer, 主线程同步等待
+    s.start_capture(pids, duration=None, layers=layers, l3_policy=args.l3_policy)
     print(f">>> 现在去操作 '{app}' 触发目标请求(窗口越长越容易漏, 建议开始后立即操作) <<<")
     try:
         time.sleep(dur)                                # 抓取窗口

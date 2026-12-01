@@ -180,6 +180,59 @@ class CaptureCoreTests(unittest.TestCase):
         self.sniffer.filter_by_etw({1234})
         self.assertEqual(len(rdpcap(str(self.sniffer._filtered))), 2)
 
+    def test_exact_only_policy_reaches_export_and_accounts_for_every_frame(self):
+        self.sniffer.start_capture([1234], layers="l3", l3_policy="exact-only")
+        self.seed_etw()
+        packets = [self.udp(b"target"), self.udp(sport=50001),
+                   self.udp(dst="203.0.113.8"), self.udp(sport=50001, dst="203.0.113.8")]
+        self.seed_pcap(packets)
+        with patch.object(self.sniffer, "convert"):
+            self.sniffer.stop_capture()
+        result = self.sniffer.export("demo", [1234])
+        summary = result["l3_filter"]
+        self.assertEqual(summary["policy"], "exact-only")
+        self.assertEqual((summary["input_packets"], summary["retained_packets"],
+                          summary["unmatched_packets"]), (4, 1, 1))
+        self.assertEqual(summary["excluded_by_policy"]["peer_only"], 1)
+        self.assertEqual(summary["excluded_by_policy"]["endpoint_only"], 1)
+        self.assertEqual(result["packet_count"], 1)
+        self.assertEqual(bytes(rdpcap(result["pcap"])[0][UDP].payload), b"target")
+        self.assertEqual(json.loads(Path(result["json"]).read_text(encoding="utf-8"))["l3_filter"], summary)
+
+    def test_replay_without_etw_never_admits_sampled_ports_in_exact_only(self):
+        self.seed_pcap([self.udp(), self.udp(sport=12345)])
+        path = self.sniffer.filter_by_pid({1234}, l3_policy="exact-only",
+                                          local_ips=set(), sampled_ports={50000})
+        self.sniffer.sample_ports.assert_not_called()
+        self.assertEqual(len(rdpcap(str(path))), 0)
+        summary = self.sniffer.export("empty", [1234])["l3_filter"]
+        self.assertEqual(summary["excluded_by_policy"]["port_sample"], 1)
+        self.assertEqual(summary["unmatched_packets"], 1)
+
+    def test_other_owner_with_unknown_protocol_downgrades_typed_tuple(self):
+        from xml.etree import ElementTree as ET
+        self.seed_etw()
+        other = self.work / "other.xml"
+        write_etw(other, 9999, [("198.51.100.2", 443, "192.0.2.1", 50000)], event_id=None)
+        tree = ET.parse(self.sniffer._etw_xml)
+        tree.getroot().extend(ET.parse(other).getroot())
+        tree.write(self.sniffer._etw_xml, encoding="utf-8")
+        self.seed_pcap([self.udp()])
+        self.sniffer.filter_by_pid({1234})
+        counts = self.sniffer.export("inclusive", [1234])["attribution_counts"]
+        self.assertEqual((counts["exact"], counts["tuple_only"]), (0, 1))
+        path = self.sniffer.filter_by_pid({1234}, l3_policy="exact-only")
+        self.assertEqual(len(rdpcap(str(path))), 0)
+
+    def test_invalid_policy_does_not_modify_capture_or_previous_output(self):
+        self.seed_pcap([self.udp()])
+        self.sniffer.filter_by_ports({50000})
+        for layers, policy in (("l3", "examct"), ("l7", "exact-only")):
+            with self.subTest(layers=layers), self.assertRaises(ValueError):
+                self.sniffer.start_capture([1234], layers=layers, l3_policy=policy)
+        self.run.assert_not_called()
+        self.assertEqual(len(rdpcap(str(self.sniffer._filtered))), 1)
+
     def test_same_length_conflicting_tcp_payload_is_preserved(self):
         self.seed_etw(proto=10)
         base = IP(src="192.0.2.1", dst="198.51.100.2") / TCP(sport=50000, dport=443, seq=10)

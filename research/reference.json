@@ -1,0 +1,1221 @@
+{
+  "schema": 1,
+  "pairs_per_run": 16,
+  "runs": [
+    {
+      "seed": 41,
+      "topology": "distinct",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "distinct",
+      "etw_keep": 0.5,
+      "observed_epochs": 19,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "distinct",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "shared-peer",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "shared-peer",
+      "etw_keep": 0.5,
+      "observed_epochs": 19,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 10,
+          "fn": 0,
+          "tn": 22
+        },
+        "exact-only": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "shared-peer",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "reused-tuple",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 32,
+          "fn": 0,
+          "tn": 0
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "reused-tuple",
+      "etw_keep": 0.5,
+      "observed_epochs": 19,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 30,
+          "tn": 30
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "topology": "reused-tuple",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "distinct",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "distinct",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "distinct",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "shared-peer",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "shared-peer",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 22,
+          "fn": 0,
+          "tn": 10
+        },
+        "exact-only": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "shared-peer",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "reused-tuple",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 32,
+          "fn": 0,
+          "tn": 0
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "reused-tuple",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 22,
+          "fp": 22,
+          "fn": 10,
+          "tn": 10
+        },
+        "exact-only": {
+          "tp": 14,
+          "fp": 14,
+          "fn": 18,
+          "tn": 18
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "topology": "reused-tuple",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "distinct",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "distinct",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "distinct",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "shared-peer",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "shared-peer",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 14,
+          "fn": 0,
+          "tn": 18
+        },
+        "exact-only": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "shared-peer",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "reused-tuple",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 32,
+          "fn": 0,
+          "tn": 0
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "reused-tuple",
+      "etw_keep": 0.5,
+      "observed_epochs": 16,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 14,
+          "fp": 14,
+          "fn": 18,
+          "tn": 18
+        },
+        "exact-only": {
+          "tp": 6,
+          "fp": 6,
+          "fn": 26,
+          "tn": 26
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "topology": "reused-tuple",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 8,
+      "scores": {
+        "ports": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "distinct",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "distinct",
+      "etw_keep": 0.5,
+      "observed_epochs": 20,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "distinct",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "shared-peer",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "shared-peer",
+      "etw_keep": 0.5,
+      "observed_epochs": 20,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 8,
+          "fn": 0,
+          "tn": 24
+        },
+        "exact-only": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 16,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "shared-peer",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 10,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "reused-tuple",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 22,
+          "fn": 10,
+          "tn": 10
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 32,
+          "fn": 0,
+          "tn": 0
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "reused-tuple",
+      "etw_keep": 0.5,
+      "observed_epochs": 20,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 22,
+          "fn": 10,
+          "tn": 10
+        },
+        "inclusive": {
+          "tp": 16,
+          "fp": 16,
+          "fn": 16,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 6,
+          "fp": 6,
+          "fn": 26,
+          "tn": 26
+        }
+      }
+    },
+    {
+      "seed": 44,
+      "topology": "reused-tuple",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 11,
+      "scores": {
+        "ports": {
+          "tp": 22,
+          "fp": 22,
+          "fn": 10,
+          "tn": 10
+        },
+        "inclusive": {
+          "tp": 22,
+          "fp": 22,
+          "fn": 10,
+          "tn": 10
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "distinct",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "distinct",
+      "etw_keep": 0.5,
+      "observed_epochs": 15,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "distinct",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "shared-peer",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "shared-peer",
+      "etw_keep": 0.5,
+      "observed_epochs": 15,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 16,
+          "fn": 0,
+          "tn": 16
+        },
+        "exact-only": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 18,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "shared-peer",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "inclusive": {
+          "tp": 18,
+          "fp": 0,
+          "fn": 14,
+          "tn": 32
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "reused-tuple",
+      "etw_keep": 1.0,
+      "observed_epochs": 32,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 18,
+          "fn": 14,
+          "tn": 14
+        },
+        "inclusive": {
+          "tp": 32,
+          "fp": 32,
+          "fn": 0,
+          "tn": 0
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "reused-tuple",
+      "etw_keep": 0.5,
+      "observed_epochs": 15,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 18,
+          "fn": 14,
+          "tn": 14
+        },
+        "inclusive": {
+          "tp": 14,
+          "fp": 14,
+          "fn": 18,
+          "tn": 18
+        },
+        "exact-only": {
+          "tp": 10,
+          "fp": 10,
+          "fn": 22,
+          "tn": 22
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "topology": "reused-tuple",
+      "etw_keep": 0.0,
+      "observed_epochs": 0,
+      "sampled_ports": 9,
+      "scores": {
+        "ports": {
+          "tp": 18,
+          "fp": 18,
+          "fn": 14,
+          "tn": 14
+        },
+        "inclusive": {
+          "tp": 18,
+          "fp": 18,
+          "fn": 14,
+          "tn": 14
+        },
+        "exact-only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 32,
+          "tn": 32
+        }
+      }
+    }
+  ]
+}

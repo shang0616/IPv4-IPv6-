@@ -73,7 +73,7 @@ MCP 方式同理：**要执行抓包，MCP 客户端或服务进程必须具备�
 ### 5.1 命令格式
 
 ```powershell
-.\.venv\Scripts\python.exe proc_sniffer.py <进程名或exe名> [秒数] [l3|l7|full]
+.\.venv\Scripts\python.exe proc_sniffer.py <进程名或exe名> [秒数] [l3|l7|full] [--l3-policy inclusive|exact-only]
 ```
 
 | 参数 | 说明 |
@@ -81,6 +81,9 @@ MCP 方式同理：**要执行抓包，MCP 客户端或服务进程必须具备�
 | `<进程名或exe名>` | 优先精确匹配进程名（如 `dwrg` 匹配 `dwrg.exe`）；没有精确匹配时才按名称、exe 路径、命令行模糊匹配 |
 | `[秒数]` | 抓取时长，默认 30 秒 |
 | `[l3 / l7 / full]` | `l3` 只抓报文；`l7` 只抓 HTTP 明文；`full` 两者都开（默认） |
+| `--l3-policy` | 默认 `inclusive` 保留各级候选。选择 `exact-only` 后，仅导出协议和双端元组均有目标 PID 独占证据的 L3/L4 包。缺少可用 ETW 时导出空 PCAP。 |
+
+查看 `requests.json` 的 `l3_filter` 可以区分输入记录数、未匹配记录数、因策略排除的记录数和最终保留数。相同端点被多个进程先后使用且所有权事件有缺失时，`exact` 仍可能误收。仓库提供[可复现的双栈对照实验](research/RESULTS.md)。
 
 可以运行 `python proc_sniffer.py --help` 查看帮助，不会启动采集。CLI 的秒数必须大于 0；MCP/API 的 `duration=0` 表示手动停止。非法参数会在解析进程或启动采集前报错。
 

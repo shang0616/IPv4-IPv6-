@@ -8,7 +8,7 @@ import threading
 
 import psutil
 from fastmcp import FastMCP
-from proc_sniffer import ProcSniffer, L7_PROXY_PORT
+from proc_sniffer import ProcSniffer, L3Policy, L7_PROXY_PORT
 
 mcp = FastMCP("proc-sniffer-mcp")
 sniffer = ProcSniffer()
@@ -31,13 +31,14 @@ def list_monitorable_apps() -> list[str]:
 
 
 @mcp.tool
-def start_capture(app_name: str, duration: int = 30, layers: str = "full") -> str:
-    """解析软件名对应 PID 并启动本机抓取。layers: l3(报文)/l7(HTTP明文,需走代理)/full(两者,默认)。需管理员。duration=0 时手动停止；L7 代理地址随结果返回。"""
+def start_capture(app_name: str, duration: int = 30, layers: str = "full",
+                  l3_policy: L3Policy = "inclusive") -> str:
+    """启动本机抓取（需管理员）。layers 可选 l3、l7 或 full；duration=0 表示手动停止。l3_policy=exact-only 仅保留最强 ETW 元组证据，可能漏包；只影响 L3/L4 导出。"""
     with _capture_lock:
         pids = sniffer.resolve_pids(app_name)
         if not pids:
             return f"未找到匹配 '{app_name}' 的进程, 可用 list_monitorable_apps() 查看"
-        sniffer.start_capture(pids, duration=duration, layers=layers)
+        sniffer.start_capture(pids, duration=duration, layers=layers, l3_policy=l3_policy)
     timing = f"{duration}s 后自动停止" if duration else "请手动停止"
     proxy = f"；目标需走代理 127.0.0.1:{L7_PROXY_PORT}" if layers in ("l7", "full") else ""
     return f"已为 PID={pids} 启动抓取({layers}), {timing}{proxy}"
@@ -48,7 +49,11 @@ def stop_capture() -> str:
     """手动停止抓取(若未用 duration 自动停止), 转换+按进程过滤+L7落盘"""
     with _capture_lock:
         r = sniffer.stop_capture()
-    return f"已停止并过滤: {r}" if r else "当前无活动抓取或未生成输出文件"
+    if not r:
+        return "当前无活动抓取或未生成输出文件"
+    if r.endswith(".pcapng"):
+        return f"已停止。原始 PCAPNG（可能含其他进程的报文）: {r}。请用 export_last 获取按 L3/L4 策略过滤的 PCAP。"
+    return f"已停止，L7 输出: {r}"
 
 
 @mcp.tool

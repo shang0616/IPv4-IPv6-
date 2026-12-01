@@ -1,226 +1,79 @@
 # proc-sniffer
 
-Capture **one process's network traffic** on Windows — by process name, not by interface. Both **IPv4 and IPv6** are supported for the L3/L4 join.
+**Which packets belong to a particular Windows process when some of its socket events are missing?** `proc-sniffer` joins IPv4 and IPv6 packets from Windows Packet Monitor (`pktmon`) with process IDs from Kernel-Network event tracing (ETW). It exports candidate packets, counts the evidence supporting them, and includes a reproducible study of when that attribution fails.
 
-Wireshark on Windows cannot filter by process: capture happens below the socket layer, so packets carry no process semantics. `proc-sniffer` solves that by driving **`pktmon`** (built into Windows 10 1809+) for the packets and **`Microsoft-Windows-Kernel-Network`** for the PID, then joining the two — with an optional **mitmproxy** L7 layer that maps source port → PID to dump plaintext HTTP(S) for the target process only.
+[Research report](research/RESULTS.md) · [Per-seed results](research/reference.json) · [中文使用指南](USAGE.md)
 
-Ships as both a CLI and an **MCP server**, so an LLM agent can capture, stop and export traffic in one conversation.
+## Reproduce the study
 
-```
-process name --psutil--> PID / local ports
-  L3/L4: pktmon (packets) + Kernel-Network ETW (PID per socket op)
-         --> ETL --etl2pcapng--> pcapng --join on 4-tuple--> filtered.pcap
-  L7   : mitmproxy (proxy, filter by src port -> PID) --> http_traffic.jsonl
-  export: requests.json / index.md / filtered.pcap / streams/ / http_traffic.jsonl
-```
+From the repository root with Python 3.12, run the following commands. The benchmark generates its own labeled packets and socket events and runs the same filter used by the CLI. It requires no administrator access or live capture.
 
-## How the PID attribution actually works
-
-This is the part most tools get wrong, so it is worth being precise:
-
-- `pktmon` records **packets**, not processes. Its ETL events carry `PktGroupId`, `PktNumber`, `ComponentId`, `Direction` — no PID. `pktmon etl2pcap` writes those packets into pcapng with a single interface block and **no process metadata**.
-- Wireshark has **no `_ws.process.id` field**. `tshark -G fields` on 4.6.x lists no such field, and `-Y "_ws.process.id == 1234"` fails with *"is not a valid protocol or protocol field"*.
-- What does carry a PID is the **`Microsoft-Windows-Kernel-Network`** ETW provider. Every TCP/UDP send, recv, connect and disconnect event includes `PID`, `saddr`, `sport`, `daddr`, `dport`.
-
-So the capture runs `pktmon start --capture --trace --provider Microsoft-Windows-Kernel-Network`, and the ETL ends up holding both the packets and the PID-tagged socket events. `tracerpt` exports the events to XML, `pktmon etl2pcap` exports the packets to pcapng, and the tool joins them on the 4-tuple.
-
-The export distinguishes the evidence behind that join:
-
-- **`exact`** — protocol and both IP/port endpoints match ETW records whose observed owners are all target PIDs. This is tuple evidence, not a per-packet PID; time-based port/PID reuse is still a limitation.
-- **`tuple_only`**, **`endpoint_only`**, **`peer_only`** — progressively weaker matches (unknown protocol/shared ownership, one local endpoint, or only the remote IP). `attribution_counts` reports each category; `packet_count` reports the total retained capture records. A remote-IP match can occur with VPN/NAT, but does not prove NAT caused it; other processes' traffic can enter these categories.
-- **`port_sample`** — fallback when usable ETW records are unavailable. Matching only a sampled port can miss short connections and include unrelated endpoints.
-
-To reduce NAT ambiguity, bind the target's sockets to the physical adapter or capture without the tunnel. This does not eliminate time-based tuple reuse or the other attribution limits.
-
-
-## Two layers
-
-| Layer | Tech | Output | Notes |
-|-------|------|--------|-------|
-| L3/L4 | `pktmon` packets + `Kernel-Network` ETW PIDs → `etl2pcap` → join on 4-tuple | `filtered.pcap` + `requests.json` + `streams/` | Connection map, raw packets, reassembled TCP/UDP streams. No decryption. |
-| L7 | `mitmproxy` forward proxy, filtered by src-port → PID | `http_traffic.jsonl` (plaintext HTTP req/resp) | Target must use the proxy and trust the mitmproxy CA. |
-
-The `layers` argument picks a layer: `l3` / `l7` / `full` (default: both).
-
-## Requirements
-
-- Windows 10 1809+ (`pktmon` is built in)
-- **Administrator** shell (packet capture + reading all processes' connections)
-- Python 3.10+
-- Wireshark is **not** required. Nothing depends on `tshark`.
-
-## Install
-
-```bash
-pip install -r requirements.txt
+```sh
+python -m pip install -r research/requirements.txt
+python -m research.attribution_eval --seed 41 --runs 5 --pairs 16 --json reproduced.json
 ```
 
-Optionally drop `etl2pcapng.exe` at `C:\tools\etl2pcapng.exe`
-(<https://github.com/microsoft/etl2pcapng/releases>) — otherwise the tool uses
-`pktmon etl2pcap`, which is built in.
+### What changes when two processes contact the same server?
 
-Configuration is by environment variable, so nothing is hardcoded to one machine:
+In this synthetic condition, 160 packets belong to the target and 160 to a background process. Each socket ownership event has a 50% chance of being available to the filter. Each target source port is also sampled independently with 50% probability. The three selectors see the same workload.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `PROC_SNIFFER_WORKDIR` | `~/proc_sniffer_caps` | Where captures and exports go |
-| `PROC_SNIFFER_ETL2PCAPNG` | `C:\tools\etl2pcapng.exe` | Path to `etl2pcapng.exe` |
-| `PROC_SNIFFER_L7_PORT` | `8080` | mitmproxy listen port |
+| Selector | Target packets retained | Background packets retained | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: |
+| Sampled ports | 88 / 160 | 0 / 160 | 100% | 55% |
+| Inclusive (default) | 160 / 160 | 70 / 160 | 69.57% | 100% |
+| Exact-only | 82 / 160 | 0 / 160 | 100% | 51.25% |
 
-## CLI
+Strict filtering removed 70 background packets at the cost of 78 target packets. The sampled-port baseline also avoided false positives here because every process used distinct source ports. When both processes reused the same protocol, addresses and ports, the baseline admitted as many background packets as target packets. The full study compares three topologies and three levels of event availability across five seeds. [Method, denominators and all conditions](research/RESULTS.md)
 
-In an **administrator** terminal:
+### Why a full tuple match can still be wrong
 
-```bash
-# L3/L4 + L7, capture "chrome" for 30 seconds
-python proc_sniffer.py chrome 30 full
+Two local processes sent one UDP datagram each, in sequence, using the same source port and receiver. We observed the reuse on both IPv4 and IPv6 loopback. We then replayed their socket records through the filter. With both ownership records present, `exact-only` rejected both datagrams. When we deliberately omitted the second owner's record, it kept both and attributed the background datagram to the target.
 
-# L3/L4 only
-python proc_sniffer.py chrome 30 l3
-
-# L7 only (the target must use the 127.0.0.1:8080 proxy)
-python proc_sniffer.py chrome 30 l7
+```sh
+python -m research.loopback_reuse --family 4
+python -m research.loopback_reuse --family 6
 ```
 
-Output lands in `%PROC_SNIFFER_WORKDIR%\exports\<app_name>\`:
+The datagram exchange and sender PIDs in this check are real. The replay constructs packet headers and ETW-format records from the socket observations. An `exact` match describes the owners **observed for a tuple over the capture interval**. Missing ownership events prevent a universal guarantee of zero false positives and zero missed packets. The experiment measures this failure mode under controlled conditions; live Windows event-loss rates remain unmeasured. [Loopback experiment](research/loopback_reuse.py)
 
-- `requests.json` / `index.md` — L3/L4 connection list
-- `filtered.pcap` — packets belonging to the process, openable in Wireshark
-- `streams/` — reassembled TCP byte streams and UDP datagram flows
-- `http_traffic.jsonl` — L7 plaintext, one `{method,url,req_*,resp_*}` per line
+## Capture a local process
 
-Start the capture first, then perform the action in the app you want to observe.
+Use an administrator PowerShell on Windows with `pktmon` and `tracerpt` available. The example captures L3/L4 traffic for a running process named `chrome` for 30 seconds. Trigger the activity of interest during that interval.
 
-## Stream reassembly
-
-Every export also writes `streams/`:
-
-```text
-streams/
-  index.json                 metadata, gaps, completeness, file mapping
-  flow-0001-a.tcp.bin        one direction of a TCP stream
-  flow-0002-a.udp.bin        concatenated UDP payloads, one direction
-  flow-0002.udp.jsonl        every UDP datagram with timing and boundaries
+```powershell
+python -m pip install -r requirements.txt
+python proc_sniffer.py chrome 30 l3 --l3-policy exact-only
 ```
 
-Complete IPv4/IPv6 fragment groups are reassembled before flows are grouped.
-Incomplete, conflicting or ambiguously reused groups are discarded and counted;
-missing fragments are never synthesized as real payload. Identical fragment
-copies can be combined, but identical complete UDP datagrams are retained.
+Choose `inclusive` to retain weak candidates as well. If ETW yields no usable records, the inclusive policy uses sampled ports and the strict policy yields an empty filtered PCAP. The policy applies during L3/L4 export. The original capture can contain other processes' traffic.
 
-TCP streams use sequence numbers and keep the first captured byte on overlap.
-Missing bytes (including snap-length truncation and missing data before FIN)
-are zero-filled and listed in `gaps`. Per-direction `complete` requires observed
-SYN/FIN boundaries, no gaps, no conflicts, and no export truncation; it does not
-certify an application's message, the full handshake, or a successful login.
-RST alone cannot certify completeness. A new observed SYN separates reused
-four-tuples; reuse without a SYN and sequence spans of 2 GiB or more are still
-ambiguous. `capture_truncated_packets` reports capture truncation separately
-from the output size limit.
+| Evidence in the export | Observation |
+| --- | --- |
+| `exact` | Protocol and both endpoints match. All observed compatible owners are target PIDs. |
+| `tuple_only` | Both endpoints match, but the protocol is unknown or ownership is shared. |
+| `endpoint_only` | A local endpoint matches a target observation. |
+| `peer_only` | Only a peer address matches. Other processes can contact the same peer. |
+| `port_sample` | A packet port appears in the target's sampled port set. |
 
-UDP `.bin` preserves capture order; `.udp.jsonl` preserves datagram boundaries
-and captured/declared lengths, `missing_bytes`, `complete`, and `truncated`.
-Both TCP and UDP output are capped at 128 MiB per direction. The cap does not
-bound total packet or metadata memory. Treat zero-filled gaps and partial
-compressed/encrypted records as missing evidence, not recovered plaintext.
+The default export directory is `~/proc_sniffer_caps/exports/<app_name>/`. Set `PROC_SNIFFER_WORKDIR` to change the capture root.
 
-## Campus one-command capture
+| Output | How to read it |
+| --- | --- |
+| `filtered.pcap` | Packet records retained by the selected L3/L4 policy. |
+| `requests.json` and `index.md` | Directional connection counts and attribution evidence. The JSON field `l3_filter` accounts for input, retained, unmatched and policy-excluded records. |
+| `streams/index.json` | TCP gaps, conflicts and truncation, plus UDP datagram file mappings. Missing TCP bytes are zero-filled in the binary export and listed in `gaps`. |
+| `http_traffic.jsonl` | Optional L7 HTTP request/response records. The target must use the local proxy. HTTPS inspection also requires the target to trust its CA. |
 
-On Windows, run `campus_capture.cmd` after joining the target network. It requests
-administrator rights, opens `http://neverssl.com`, captures for 60 seconds, stops,
-and exports a uniquely named pcapng plus a command log under `captures/campus/`.
-Optional arguments: `-Seconds 120`, `-NoBrowser`, `-NoPause`.
+Live L3/L4 capture uses network adapters as observation points. Loopback traffic can be absent, multiple adapters can record copies, and the circular ETL can overwrite older records. A zero retained count therefore means that no captured record met the active rule. Use the tool on local software you own or are authorized to analyze. [Capture options and limitations](USAGE.md)
 
-The script and L3 capture use `--pkt-size 0 --comp nics --type flow`: full frames,
-with fewer protocol-stack copies. NIC traffic includes received broadcast and
-multicast; it is not restricted to one application. Multiple adapters may still
-record copies, and NIC-only capture can omit loopback/internal stack traffic.
-Existing pktmon filters are not cleared. A 512 MiB circular ETL can overwrite its
-oldest records. Do not interpret pktmon drop-event counts as capture loss without
-checking ETW loss and per-frame captured/original lengths.
+## MCP and validation
 
-## L7 notes
+Run `python server.py` to serve the same capture and export operations over MCP stdio. The tools are `list_monitorable_apps`, `start_capture`, `stop_capture` and `export_last`. For an L3/L4 session, `stop_capture` identifies the raw capture. Use the `pcap` path from `export_last` for the filtered result.
 
-1. **Route the target through the proxy** — set the system proxy to `127.0.0.1:8080`, or
-   set `HTTP_PROXY` / `HTTPS_PROXY` before launching the process.
-2. **Trust the mitmproxy CA** — the first run writes `~/.mitmproxy/mitmproxy-ca-cert.p12`;
-   import it into *Trusted Root Certification Authorities* or HTTPS will be refused.
-3. **Certificate pinning** — if the target pins its certificate, L7 decryption fails and
-   mitmproxy cannot help. That needs a Frida hook, which is outside this tool's scope.
+With the full project dependencies installed, run the regression suite from the repository root:
 
-## As an MCP server
-
-Run as administrator:
-
-```bash
-python server.py
+```sh
+python -m unittest discover -s tests -q
 ```
 
-Client config (stdio):
-
-```json
-{
-  "mcpServers": {
-    "proc-sniffer": {
-      "command": "python",
-      "args": ["C:/path/to/proc-sniffer/server.py"]
-    }
-  }
-}
-```
-
-Tools:
-
-| Tool | Purpose |
-|------|---------|
-| `list_monitorable_apps()` | Process names that currently have network connections |
-| `start_capture(app_name, duration, layers)` | Resolve PIDs and start capture (`l3`/`l7`/`full`) |
-| `stop_capture()` | Stop, convert, filter by process, flush L7 |
-| `export_last(app_name)` | Export the last capture to JSON / pcap / index / streams / jsonl |
-
-Example prompt:
-> "Capture `chrome` for 30 seconds in full mode, export every outbound request including
-> plaintext HTTP, and list which domains/IPs it connected to."
-
-## Need a custom capture?
-
-If you need this adapted to a specific application — a connection inventory, an API
-endpoint map, or a reproducible capture script for your team — I take paid custom work.
-
-**Scope:** software you own or are authorized to analyze. I do not take work that
-captures third-party traffic without permission.
-
-
-## Limitations
-
-- **L3/L4 does not decrypt HTTPS** — you get encrypted TLS bytes, not request bodies.
-- **PID filter precision** — attribution comes from `Kernel-Network` ETW events
-  joined to packets on the 4-tuple. Packets matched only by remote IP (VPN/NAT) are
-  counted in `peer_only_packets`; they may include other processes' traffic to the same
-  server. If no ETW events are parsed at all, the tool falls back to a 1-second port
-  sampler, which can miss short-lived connections.
-- **L7 needs the proxy** — traffic that bypasses `127.0.0.1:8080` (direct QUIC/UDP, for
-  example) is invisible to the L7 layer, though L3/L4 still sees it.
-- **Pinning** — as above, requires Frida.
-- **Private protocols** — if the app speaks QUIC or a binary protocol, L3/L4 gives you
-  packets but you still need to reverse the format yourself.
-- **IPv6 address forms** — IPv6 link-local zone IDs from ETW are normalized, and
-  IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) are matched as IPv4. The exported
-  connection list keeps the address family as `ip_version` (4 or 6).
-- **TCP gaps** — a capture can start mid-stream or lose packets. Missing bytes are
-  zero-filled in `.bin`; always check `gaps`/`gap_free` in `streams/index.json`
-  before treating a TCP stream as a complete application message.
-- **UDP datagrams are not a byte stream** — use `*.udp.jsonl` when message
-  boundaries matter; `*.udp.bin` is only a concatenation of captured payloads.
-
-## Legal / ethical use
-
-This tool captures traffic from software running on **your own machine**. Use it on
-software you own or are authorized to analyze, for interoperability, debugging, security
-research or learning. Capturing other people's traffic, or the traffic of services you
-have no right to inspect, may violate law and terms of service in your jurisdiction.
-No warranty — see [LICENSE](LICENSE).
-
-## License
-
-MIT.
+The Windows CI workflow runs the suite and compares all **135 per-seed confusion matrices** against the checked-in reference. [Workflow](.github/workflows/attribution.yml) · [MIT license](LICENSE)
